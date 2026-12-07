@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5597"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><title>ميزانيتي</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--tx:#1d2433;--mu:#6b7385;--pr:#2f5597;--ln:#e2e6ee;--ok:#1f8a4c;--bad:#c0262d;--inp:#fff7c2;--prt:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e2330;--tx:#eef0f6;--mu:#99a1b3;--pr:#7ea6f0;--ln:#323a4d;--ok:#4cc38a;--bad:#ff7b80;--inp:#3a3720;--prt:#14171f}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1e2330;--tx:#eef0f6;--mu:#99a1b3;--pr:#7ea6f0;--ln:#323a4d;--ok:#4cc38a;--bad:#ff7b80;--inp:#3a3720;--prt:#14171f}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Segoe UI",Tahoma,Arial,sans-serif;max-width:560px;margin-inline:auto;padding:12px 12px 150px}
+h2{font-size:16px;margin:0 0 8px}.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+button,input{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;cursor:pointer}
+button.pr{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}
+input{background:var(--inp);border:1px solid var(--ln);border-radius:10px;padding:10px;min-width:0;width:100%}
+.mn{display:flex;align-items:center;gap:8px;margin-bottom:12px}.mn b{flex:1;text-align:center;font-size:18px}.mn button{width:44px}
+.hero{text-align:center}.big{font-size:38px;font-weight:800}.ok{color:var(--ok)}.bad{color:var(--bad)}.mu{color:var(--mu);font-size:13px}
+.bar{height:10px;background:var(--ln);border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ok)}.bar i.x{background:var(--bad)}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--ln)}.kv:last-child{border:0}
+.lim{margin-bottom:10px}.lim .t{display:flex;justify-content:space-between}.lim .bar{height:8px;margin:3px 0}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.num{width:110px;flex:none}.x1{background:none;border:0;color:var(--bad);flex:none;padding:6px 10px}
+.p{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.p .i{flex:1;min-width:0}.p b{white-space:nowrap}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;font-size:32px;padding:0;box-shadow:0 4px 14px #0004}
+.nav{position:fixed;inset-inline:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;border:0;background:none;color:var(--mu)}.nav button.on{color:var(--pr);font-weight:700}
+.sh{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:9}.sh.on{display:flex}
+.sh>div{background:var(--card);width:100%;max-width:560px;margin-inline:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ch button{padding:8px 14px;border-radius:20px}.ch button.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+#a{font-size:30px;text-align:center;font-weight:700}details{margin:6px 0}summary{color:var(--mu);cursor:pointer}
+</style></head><body>
+<div id="v"></div>
+<button class="fab pr" id="fab" onclick="openSh()" aria-label="إضافة">+</button>
+<div class="nav"><button id="t1" class="on" onclick="tab(1)">📊 الشهر</button><button id="t2" onclick="tab(2)">⚙️ إعدادات</button></div>
+<div class="sh" id="sh" onclick="if(event.target==this)closeSh()"><div>
+<input type="number" inputmode="decimal" id="a" placeholder="كام؟">
+<div class="ch" id="cc"></div><div class="ch" id="pp"></div>
+<details><summary>تفاصيل أكتر (اختياري)</summary><div class="row" style="margin-top:8px"><input id="i" placeholder="اشتريتي إيه؟"></div>
+<div class="row"><input id="w" placeholder="المكان/المحل"></div><div class="row"><input type="date" id="d"></div></details>
+<button class="pr" style="width:100%;font-size:18px" onclick="add()">حفظ</button></div></div>
+<script>
+const CK='budget-v1';
+const DEF={salary:13000,saving:1550,
+consts:[{n:'إيجار',v:5300},{n:'جمعية',v:1000},{n:'قسط',v:300},{n:'إنترنت وموبايل',v:600},{n:'مياه',v:400},{n:'قسط الهدوم',v:350,f:'2027-01',t:'2027-12'}],
+limits:[{n:'أكل',v:2200},{n:'فواتير',v:100},{n:'مواصلات',v:600},{n:'لبس',v:0},{n:'خروج',v:300},{n:'طوارئ',v:300}],buys:[]};
+let S;try{S=JSON.parse(localStorage.getItem(CK))}catch(e){}if(!S||!S.limits)S=JSON.parse(JSON.stringify(DEF));
+const now=new Date(),pad=n=>String(n).padStart(2,'0');let M=now.getFullYear()+'-'+pad(now.getMonth()+1),T=1,dref=null,CC='',PP='كاش',dl=null;
+const AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=n=>Math.round(n).toLocaleString('en-US'),num=v=>Math.max(0,parseFloat(v)||0),mname=m=>AR[+m.slice(5)-1]+' '+m.slice(0,4);
+function save(){try{localStorage.setItem(CK,JSON.stringify(S))}catch(e){}if(dref)dref.set({j:JSON.stringify(S)}).catch(()=>{})}
+function shift(d){let y=+M.slice(0,4),m=+M.slice(5)+d;if(m>12){m=1;y++}if(m<1){m=12;y--}M=y+'-'+pad(m);draw()}
+function tab(n){T=n;t1.className=n==1?'on':'';t2.className=n==2?'on':'';fab.style.display=n==1?'':'none';draw()}
+const act=(c,m)=>(!c.f||c.f<=m)&&(!c.t||c.t>=m);
+function calc(m){const cs=S.consts.filter(c=>act(c,m)).reduce((a,c)=>a+c.v,0),bs=S.buys.filter(b=>b.d.slice(0,7)==m);return{cs,av:S.salary-cs-S.saving,bs,sp:bs.reduce((a,b)=>a+b.a,0)}}
+function draw(){v.innerHTML=T==1?month():sets()}
+function month(){const k=calc(M),rem=k.av-k.sp,pc=k.av>0?Math.min(100,k.sp/k.av*100):100;
+let dd='';if(M==now.getFullYear()+'-'+pad(now.getMonth()+1)){const left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;dd=rem>0?`تقدري تصرفي حوالي <b>${f(rem/left)}</b> ج في اليوم (باقي ${left} يوم)`:'خلّصتي المتاح، وفّري لحد آخر الشهر'}
+const lim=S.limits.filter(l=>l.v||k.bs.some(b=>b.c==l.n)).map(l=>{const s=k.bs.filter(b=>b.c==l.n).reduce((a,b)=>a+b.a,0),p=l.v?Math.min(100,s/l.v*100):100;
+return `<div class="lim"><div class="t"><span>${esc(l.n)}</span><span class="${s>l.v?'bad':''}">${f(s)} / ${f(l.v)}</span></div><div class="bar"><i class="${s>l.v?'x':''}" style="width:${p}%"></i></div></div>`}).join('');
+const list=k.bs.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)).map(b=>`<div class="p"><div class="i">${esc(b.i)}<div class="mu">${b.d.slice(5)} · ${esc(b.c)} · ${esc(b.p)}${b.w?' · '+esc(b.w):''}</div></div><b>${f(b.a)}</b><button class="x1" onclick="del('${b.id}',this)">✕</button></div>`).join('')||'<div class="mu">اضغطي + عشان تسجّلي أول عملية.</div>';
+return `<div class="mn"><button onclick="shift(1)">›</button><b>${mname(M)}</b><button onclick="shift(-1)">‹</button></div>
+<div class="card hero"><div class="mu">المتبقي</div><div class="big ${rem<0?'bad':'ok'}">${f(rem)} ج</div><div class="bar"><i class="${rem<0?'x':''}" style="width:${pc}%"></i></div>
+<div class="mu">صُرف ${f(k.sp)} من ${f(k.av)}</div><div style="margin-top:6px">${dd}</div></div>
+<div class="card"><h2>الحدود</h2>${lim||'<div class="mu">حطي حدود في الإعدادات.</div>'}</div>
+<div class="card"><h2>العمليات (${k.bs.length})</h2>${list}</div>
+<div class="card"><div class="kv"><span>المرتب</span><span>${f(S.salary)}</span></div><div class="kv"><span>الثوابت</span><span>${f(k.cs)}</span></div><div class="kv"><span>الادخار</span><span>${f(S.saving)}</span></div></div>`}
+function openSh(){CC=CC&&S.limits.some(l=>l.n==CC)?CC:(S.limits[0]||{}).n;a.value='';i.value='';w.value='';d.value=M==now.getFullYear()+'-'+pad(now.getMonth()+1)?now.toISOString().slice(0,10):M+'-01';chips();sh.className='sh on';setTimeout(()=>a.focus(),50)}
+function closeSh(){sh.className='sh'}
+function chips(){cc.innerHTML=S.limits.map((l,x)=>`<button class="${l.n==CC?'on':''}" onclick="CC=S.limits[${x}].n;chips()">${esc(l.n)}</button>`).join('');pp.innerHTML=['كاش','كارت','محفظة'].map(p=>`<button class="${p==PP?'on':''}" onclick="PP='${p}';chips()">${p}</button>`).join('')}
+function add(){const x=num(a.value);if(!x){a.focus();return}S.buys.push({id:Date.now().toString(36),d:d.value||M+'-01',a:x,i:i.value||CC,c:CC,p:PP,w:w.value});save();closeSh();draw()}
+function del(id,b){if(b.dataset.s){S.buys=S.buys.filter(z=>z.id!=id);save();draw();return}b.dataset.s=1;b.textContent='تأكيد؟';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},3000)}
+function sets(){const cs=S.consts.map((c,x)=>`<div class="row"><input value="${esc(c.n)}" onchange="S.consts[${x}].n=this.value;save()"><input class="num" type="number" value="${c.v}" onchange="S.consts[${x}].v=num(this.value);save()"><button class="x1" onclick="rm('consts',${x})">✕</button></div>
+<div class="row mu"><span>من</span><input type="month" value="${c.f||''}" onchange="S.consts[${x}].f=this.value;save()"><span>إلى</span><input type="month" value="${c.t||''}" onchange="S.consts[${x}].t=this.value;save()"></div>`).join('');
+const ls=S.limits.map((l,x)=>`<div class="row"><input value="${esc(l.n)}" onchange="ren(${x},this.value)"><input class="num" type="number" value="${l.v}" onchange="S.limits[${x}].v=num(this.value);save()"><button class="x1" onclick="rm('limits',${x})">✕</button></div>`).join('');
+return `<div class="card"><h2>الأساسيات</h2><div class="row"><span style="flex:1">المرتب</span><input class="num" type="number" value="${S.salary}" onchange="S.salary=num(this.value);save()"></div>
+<div class="row"><span style="flex:1">الادخار الإضافي</span><input class="num" type="number" value="${S.saving}" onchange="S.saving=num(this.value);save()"></div></div>
+<div class="card"><h2>الثوابت</h2><div class="mu" style="margin-bottom:8px">«من/إلى» للأقساط بس، سيبيهم فاضيين للباقي.</div>${cs}<button onclick="S.consts.push({n:'بند جديد',v:0});save();draw()">+ ثابت</button></div>
+<div class="card"><h2>حدود الفئات</h2>${ls}<button onclick="S.limits.push({n:'فئة جديدة',v:0});save();draw()">+ فئة</button></div>
+<div class="card"><button style="width:100%" onclick="draw()">تحديث الأرقام</button></div>`}
+function ren(x,n){const o=S.limits[x].n;S.buys.forEach(b=>{if(b.c==o)b.c=n});S.limits[x].n=n;save()}
+function rm(k,x){S[k].splice(x,1);save();draw()}
+draw();
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+if(typeof claude!=='undefined')(async()=>{try{const [u,db]=await Promise.all([claude.use('user'),claude.use('db')]);if(!u||!db)return;const id=await u.id();
+dref=db.doc('data/users/'+id+'/budget');const s=await dref.get();
+if(s.exists){const j=JSON.parse(s.data().j);if(j&&j.limits){S=j;try{localStorage.setItem(CK,JSON.stringify(S))}catch(e){}draw()}}else save()}catch(e){}})();
+</script></body></html>
